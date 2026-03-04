@@ -1,8 +1,9 @@
 using System.Net.Http.Json;
+using WebApp.IntegrationTests.Common;
 
-namespace WebApp.IntegrationTests;
+namespace WebApp.IntegrationTests.Products;
 
-public abstract class ApiTestBase
+public abstract class ProductApiTestBase
 {
     private readonly CustomWebApplicationFactory _factory;
     
@@ -14,7 +15,7 @@ public abstract class ApiTestBase
     /// Each subclass gets its own DatabaseFixture + CustomWebApplicationFactory
     /// for full DB isolation between test groups.
     /// </summary>
-    protected ApiTestBase(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
+    protected ProductApiTestBase(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
     {
         _factory = factory;
         _factory.DatabaseFixture = databaseFixture;

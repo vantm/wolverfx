@@ -1,6 +1,6 @@
 using Testcontainers.PostgreSql;
 
-namespace WebApp.IntegrationTests;
+namespace WebApp.IntegrationTests.Common;
 
 public class DatabaseFixture : IAsyncLifetime
 {

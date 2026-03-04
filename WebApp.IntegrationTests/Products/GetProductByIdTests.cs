@@ -1,24 +1,27 @@
 using System.Net;
 using System.Net.Http.Json;
+using WebApp.IntegrationTests.Common;
 
-namespace WebApp.IntegrationTests;
+namespace WebApp.IntegrationTests.Products;
 
 public class GetProductByIdTests
-    : ApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
+    : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
 {
     public GetProductByIdTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
         : base(factory, databaseFixture)
     {
     }
 
-    // GET /products/{id} — existing product
     [Fact]
     public async Task GetById_ExistingProduct_ReturnsOkWithProduct()
     {
+        // Arrange
         var seeded = await SeedProductAsync("Widget", 4.99m);
 
+        // Act
         var resp = await Client.GetAsync($"/products/{seeded.Id}");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var product = await resp.Content.ReadFromJsonAsync<Product>();
         Assert.NotNull(product);
@@ -27,12 +30,15 @@ public class GetProductByIdTests
         Assert.Equal(4.99m, product.Price);
     }
 
-    // GET /products/{id} — non-existent ID
     [Fact]
     public async Task GetById_NonExistentId_ReturnsNotFound()
     {
+        // Arrange — no seeding; using a known-absent ID
+
+        // Act
         var resp = await Client.GetAsync("/products/does-not-exist");
 
+        // Assert
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 }

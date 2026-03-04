@@ -1,37 +1,43 @@
 using System.Net;
 using System.Net.Http.Json;
+using WebApp.IntegrationTests.Common;
 
-namespace WebApp.IntegrationTests;
+namespace WebApp.IntegrationTests.Products;
 
-public class GetProductsTests 
-    : ApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
+public class GetProductsTests
+    : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
 {
     public GetProductsTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
         : base(factory, databaseFixture)
     {
     }
-    
-    // GET /products — empty DB
+
     [Fact]
     public async Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray()
     {
+        // Arrange — empty DB (no seeding needed)
+
+        // Act
         var resp = await Client.GetAsync("/products");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var products = await resp.Content.ReadFromJsonAsync<Product[]>();
         Assert.NotNull(products);
         Assert.Empty(products);
     }
 
-    // GET /products — after seeding
     [Fact]
     public async Task GetAll_AfterSeedingTwoProducts_ReturnsBothProducts()
     {
+        // Arrange
         var a = await SeedProductAsync("Alpha", 1.00m);
         var b = await SeedProductAsync("Beta", 2.00m);
 
+        // Act
         var resp = await Client.GetAsync("/products");
 
+        // Assert
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var products = await resp.Content.ReadFromJsonAsync<Product[]>();
         Assert.NotNull(products);
