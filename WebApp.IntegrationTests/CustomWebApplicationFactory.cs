@@ -13,8 +13,14 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, config) =>
         {
+            if (DatabaseFixture is not { ConnectionString: var connectionString })
+            {
+                throw new InvalidOperationException(
+                    "DatabaseFixture must be provided. You must inject `DatabaseFixture` into `CustomWebApplicationFactory` in your test class constructor.");
+            }
+
             config.AddInMemoryCollection([
-                new("ConnectionStrings:Default", DatabaseFixture.ConnectionString)
+                new("ConnectionStrings:Default", connectionString)
             ]);
         });
     }
