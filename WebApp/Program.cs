@@ -5,7 +5,11 @@ using WebApp;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<NpgsqlDataSource>(_ =>
-    NpgsqlDataSource.Create(builder.Configuration.GetConnectionString("Default")!));
+{
+    var connectionString = builder.Configuration.GetConnectionString("Default");
+    ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+    return NpgsqlDataSource.Create(connectionString);
+});
 
 var app = builder.Build();
 
