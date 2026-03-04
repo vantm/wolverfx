@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:5182
+@productId = prod-001
+
+### List all products
+GET {{baseUrl}}/products
+
+### Get product by id
+GET {{baseUrl}}/products/{{productId}}
+
+### Create product
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "id": "{{productId}}",
+  "title": "Sample Product",
+  "price": 9.99
+}
+
+### Update product
+PUT {{baseUrl}}/products/{{productId}}
+Content-Type: application/json
+
+{
+  "id": "{{productId}}",
+  "title": "Updated Product",
+  "price": 19.99
+}
+
+### Delete product
+DELETE {{baseUrl}}/products/{{productId}}
