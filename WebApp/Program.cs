@@ -24,8 +24,9 @@ app.MapGet("/products/{id}", async (string id, NpgsqlDataSource db) =>
     return product is null ? Results.NotFound() : Results.Ok(product);
 });
 
-app.MapPost("/products", async (Product product, NpgsqlDataSource db) =>
+app.MapPost("/products", async (NewProduct newProduct, NpgsqlDataSource db) =>
 {
+    var product = new Product(Guid.CreateVersion7().ToString(), newProduct.Title, newProduct.Price);
     await using var conn = await db.OpenConnectionAsync();
     await conn.ExecuteAsync(ProductSql.Insert, product);
     return Results.Created($"/products/{product.Id}", product);
