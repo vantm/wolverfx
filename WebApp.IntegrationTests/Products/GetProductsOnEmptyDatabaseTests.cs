@@ -5,8 +5,8 @@ using WebApp.IntegrationTests.Common;
 namespace WebApp.IntegrationTests.Products;
 
 /// <summary>
-/// Test cases are run parallelly, so testing on empty database can not run along with ones are needing to seed data.
-/// Separating them into a new class and test cases in this class should never seed any data.
+/// Tests that run against an empty database are isolated in this class because xUnit runs test classes in parallel.
+/// No test in this class may seed data.
 /// </summary>
 public class GetProductsOnEmptyDatabaseTests
     : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
