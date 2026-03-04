@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WebApp.IntegrationTests\WebApp.IntegrationTests.csproj" />
+  <Project Path="WebApp/WebApp.csproj" />
+</Solution>
