@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:5182
-@productId = 019cb75a-caef-7dbb-94f6-bda5717c0186
+@productId = 019cb7ea-a496-7656-a66a-5d6515c56a5a
 
 ### List all products
 GET {{baseUrl}}/products

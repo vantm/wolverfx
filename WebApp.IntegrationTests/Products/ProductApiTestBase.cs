@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 using WebApp.IntegrationTests.Common;
+using WebApp.Products;
+using WebApp.Products.Models;
 
 namespace WebApp.IntegrationTests.Products;
 

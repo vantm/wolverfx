@@ -1,117 +1,126 @@
 using System.Net;
-using System.Net.Http.Json;
+using Alba;
 using WebApp.IntegrationTests.Common;
+using WebApp.Products.Models;
 
 namespace WebApp.IntegrationTests.Products;
 
 [Collection("Database")]
-public class CreateProductTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
+public class CreateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(databaseFixture)
 {
-    public CreateProductTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
-        : base(factory, databaseFixture)
-    {
-    }
+    [Fact]
+    public Task Create_ValidProduct_ReturnsCreatedWithLocationHeader() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct("Gadget", 19.99m);
+
+            // Act
+            _.Post.Json(body).ToUrl("/products");
+
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.Created);
+            _.Header(nameof(HttpResponseHeader.Location)).SingleValueShouldMatch("^/products/");
+        });
 
     [Fact]
-    public async Task Create_ValidProduct_ReturnsCreatedWithLocationHeader()
-    {
-        // Arrange
-        var body = new NewProduct("Gadget", 19.99m);
+    public Task Create_ValidProduct_ResponseBodyReflectsSentData() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct("Gadget", 19.99m);
 
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
+            // Act
+            _.Post.Json(body).ToUrl("/products");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        Assert.NotNull(resp.Headers.Location);
-        Assert.StartsWith("/products/", resp.Headers.Location.ToString());
-    }
-
-    [Fact]
-    public async Task Create_ValidProduct_ResponseBodyReflectsSentData()
-    {
-        // Arrange
-        var body = new NewProduct("Gadget", 19.99m);
-
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
-
-        // Assert
-        var product = await resp.Content.ReadFromJsonAsync<Product>();
-        Assert.NotNull(product);
-        Assert.False(string.IsNullOrWhiteSpace(product.Id));
-        Assert.Equal("Gadget", product.Title);
-        Assert.Equal(19.99m, product.Price);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.Created);
+            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
+            {
+                Assert.NotNull(product);
+                Assert.False(string.IsNullOrWhiteSpace(product.Id));
+                Assert.Equal("Gadget", product.Title);
+                Assert.Equal(19.99m, product.Price);
+            }));
+        });
 
     [Fact]
     public async Task Create_ValidProduct_IsRetrievableViaGet()
     {
         // Arrange
-        var body = new NewProduct("Retrievable", 5.00m);
-        var createResp = await Client.PostAsJsonAsync("/products", body);
-        var created = await createResp.Content.ReadFromJsonAsync<Product>();
+        var created = await AlbaHost
+            .PostRestJson<NewProduct>(new("Retrievable", 5.00m), "/products")
+            .Receive<Product>();
 
-        // Act
-        var getResp = await Client.GetAsync($"/products/{created!.Id}");
+        await AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Get.Url($"/products/{created!.Id}");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, getResp.StatusCode);
-        var fetched = await getResp.Content.ReadFromJsonAsync<Product>();
-        Assert.NotNull(fetched);
-        Assert.Equal(created.Id, fetched.Id);
-        Assert.Equal("Retrievable", fetched.Title);
+            // Assert
+            _.StatusCodeShouldBeOk();
+            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
+            {
+                Assert.NotNull(product);
+                Assert.Equal(created.Id, product.Id);
+                Assert.Equal("Retrievable", product.Title);
+            }));
+        });
     }
 
     [Fact]
-    public async Task Create_EmptyTitle_ReturnsBadRequest()
-    {
-        // Arrange
-        var body = new NewProduct("", 9.99m);
+    public Task Create_EmptyTitle_ReturnsBadRequest() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct("", 9.99m);
 
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
+            // Act
+            _.Post.Json(body).ToUrl("/products");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-    }
-
-    [Fact]
-    public async Task Create_TitleExceeding200Chars_ReturnsBadRequest()
-    {
-        // Arrange
-        var body = new NewProduct(new string('A', 201), 9.99m);
-
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+        });
 
     [Fact]
-    public async Task Create_PriceZero_ReturnsBadRequest()
-    {
-        // Arrange
-        var body = new NewProduct("Zero Price", 0m);
+    public Task Create_TitleExceeding200Chars_ReturnsBadRequest() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct(new string('A', 201), 9.99m);
 
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
+            // Act
+            _.Post.Json(body).ToUrl("/products");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+        });
 
     [Fact]
-    public async Task Create_NegativePrice_ReturnsBadRequest()
-    {
-        // Arrange
-        var body = new NewProduct("Negative Price", -1.00m);
+    public Task Create_PriceZero_ReturnsBadRequest() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct("Zero Price", 0m);
 
-        // Act
-        var resp = await Client.PostAsJsonAsync("/products", body);
+            // Act
+            _.Post.Json(body).ToUrl("/products");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+        });
+
+    [Fact]
+    public Task Create_NegativePrice_ReturnsBadRequest() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Arrange
+            var body = new NewProduct("Negative Price", -1.00m);
+
+            // Act
+            _.Post.Json(body).ToUrl("/products");
+
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+        });
 }

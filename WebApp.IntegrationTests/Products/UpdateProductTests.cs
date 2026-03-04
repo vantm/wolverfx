@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using WebApp.IntegrationTests.Common;
+using WebApp.Products;
+using WebApp.Products.Models;
 
 namespace WebApp.IntegrationTests.Products;
 
@@ -17,7 +19,7 @@ public class UpdateProductTests : ProductApiTestBase, IClassFixture<CustomWebApp
     {
         // Arrange
         var seeded = await SeedProductAsync("Old Title", 1.00m);
-        var update = new Product(seeded.Id, "New Title", 99.99m);
+        var update = Product.Create(seeded.Id, "New Title", 99.99m);
 
         // Act
         var resp = await Client.PutAsJsonAsync($"/products/{seeded.Id}", update);
@@ -35,7 +37,7 @@ public class UpdateProductTests : ProductApiTestBase, IClassFixture<CustomWebApp
     public async Task Update_NonExistentId_ReturnsNotFound()
     {
         // Arrange
-        var update = new Product("does-not-exist", "Title", 10.00m);
+        var update = Product.NewProduct("Title", 10.00m);
 
         // Act
         var resp = await Client.PutAsJsonAsync("/products/does-not-exist", update);
@@ -49,7 +51,7 @@ public class UpdateProductTests : ProductApiTestBase, IClassFixture<CustomWebApp
     {
         // Arrange
         var seeded = await SeedProductAsync();
-        var update = new Product(seeded.Id, "", 10.00m);
+        var update = Product.Create(seeded.Id, "", 10.00m);
 
         // Act
         var resp = await Client.PutAsJsonAsync($"/products/{seeded.Id}", update);
@@ -63,7 +65,7 @@ public class UpdateProductTests : ProductApiTestBase, IClassFixture<CustomWebApp
     {
         // Arrange
         var seeded = await SeedProductAsync();
-        var update = new Product(seeded.Id, "Valid Title", 0m);
+        var update = Product.Create(seeded.Id, "Valid Title", 0m);
 
         // Act
         var resp = await Client.PutAsJsonAsync($"/products/{seeded.Id}", update);
