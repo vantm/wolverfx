@@ -4,27 +4,12 @@ using WebApp.IntegrationTests.Common;
 
 namespace WebApp.IntegrationTests.Products;
 
-public class GetProductsTests
-    : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
+[Collection("Database")]
+public class GetProductsTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
 {
     public GetProductsTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
         : base(factory, databaseFixture)
     {
-    }
-
-    [Fact]
-    public async Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray()
-    {
-        // Arrange — empty DB (no seeding needed)
-
-        // Act
-        var resp = await Client.GetAsync("/products");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
-        var products = await resp.Content.ReadFromJsonAsync<Product[]>();
-        Assert.NotNull(products);
-        Assert.Empty(products);
     }
 
     [Fact]

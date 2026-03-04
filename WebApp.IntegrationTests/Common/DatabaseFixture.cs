@@ -21,3 +21,6 @@ public class DatabaseFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 }
+
+[CollectionDefinition("Database")]
+public class DatabaseCollection : ICollectionFixture<DatabaseFixture>;

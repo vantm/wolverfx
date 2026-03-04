@@ -3,8 +3,8 @@ using WebApp.IntegrationTests.Common;
 
 namespace WebApp.IntegrationTests.Products;
 
-public class DeleteProductTests
-    : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
+[Collection("Database")]
+public class DeleteProductTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
 {
     public DeleteProductTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
         : base(factory, databaseFixture)

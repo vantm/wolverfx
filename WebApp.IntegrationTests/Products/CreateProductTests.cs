@@ -4,8 +4,8 @@ using WebApp.IntegrationTests.Common;
 
 namespace WebApp.IntegrationTests.Products;
 
-public class CreateProductTests
-    : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>, IClassFixture<DatabaseFixture>
+[Collection("Database")]
+public class CreateProductTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
 {
     public CreateProductTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
         : base(factory, databaseFixture)
