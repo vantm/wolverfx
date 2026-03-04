@@ -4,7 +4,7 @@ namespace WebApp.IntegrationTests;
 
 public class DatabaseFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:15.1")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine")
         .Build();
 
     public string ConnectionString => _container.GetConnectionString();
@@ -12,7 +12,6 @@ public class DatabaseFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
-
         await _container.ExecScriptAsync(ProductSql.CreateTable);
     }
 
@@ -22,6 +21,3 @@ public class DatabaseFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 }
-
-[CollectionDefinition("Database")]
-public class DatabaseCollection : ICollectionFixture<DatabaseFixture>;
