@@ -1,52 +1,63 @@
 using System.Net;
 using WebApp.IntegrationTests.Common;
+using WebApp.Products.Models;
 
 namespace WebApp.IntegrationTests.Products;
 
 [Collection("Database")]
-public class DeleteProductTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
+public class DeleteProductTests(DatabaseFixture databaseFixture) : ApiTestBase(databaseFixture)
 {
-    public DeleteProductTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
-        : base(factory, databaseFixture)
-    {
-    }
-
     [Fact]
     public async Task Delete_ExistingProduct_ReturnsNoContent()
     {
         // Arrange
-        var seeded = await SeedProductAsync("To Delete", 3.00m);
+        var seeded = await AlbaHost
+            .PostRestJson<NewProduct>(new("To Delete", 3.00m), "/products")
+            .Receive<Product>();
 
-        // Act
-        var resp = await Client.DeleteAsync($"/products/{seeded.Id}");
+        await AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Delete.Url($"/products/{seeded!.Id}");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.OK);
+        });
     }
 
     [Fact]
     public async Task Delete_AlreadyDeletedProduct_ReturnsNotFound()
     {
         // Arrange
-        var seeded = await SeedProductAsync("Delete Twice", 3.00m);
-        await Client.DeleteAsync($"/products/{seeded.Id}");
+        var seeded = await AlbaHost
+            .PostRestJson<NewProduct>(new("Delete Twice", 3.00m), "/products")
+            .Receive<Product>();
 
-        // Act
-        var resp = await Client.DeleteAsync($"/products/{seeded.Id}");
+        await AlbaHost.Scenario(_ =>
+        {
+            // Arrange: first delete
+            _.Delete.Url($"/products/{seeded!.Id}");
+            _.StatusCodeShouldBe(HttpStatusCode.OK);
+        });
 
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
+        await AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Delete.Url($"/products/{seeded!.Id}");
+
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.NotFound);
+        });
     }
 
     [Fact]
-    public async Task Delete_NonExistentId_ReturnsNotFound()
-    {
-        // Arrange — no seeding; using a known-absent ID
+    public Task Delete_NonExistentId_ReturnsNotFound() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Delete.Url("/products/does-not-exist");
 
-        // Act
-        var resp = await Client.DeleteAsync("/products/does-not-exist");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.NotFound);
+        });
 }

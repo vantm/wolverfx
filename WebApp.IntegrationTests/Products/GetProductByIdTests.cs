@@ -1,46 +1,45 @@
 using System.Net;
-using System.Net.Http.Json;
 using WebApp.IntegrationTests.Common;
-using WebApp.Products;
 using WebApp.Products.Models;
 
 namespace WebApp.IntegrationTests.Products;
 
 [Collection("Database")]
-public class GetProductByIdTests : ProductApiTestBase, IClassFixture<CustomWebApplicationFactory>
+public class GetProductByIdTests(DatabaseFixture databaseFixture) : ApiTestBase(databaseFixture)
 {
-    public GetProductByIdTests(CustomWebApplicationFactory factory, DatabaseFixture databaseFixture)
-        : base(factory, databaseFixture)
-    {
-    }
-
     [Fact]
     public async Task GetById_ExistingProduct_ReturnsOkWithProduct()
     {
         // Arrange
-        var seeded = await SeedProductAsync("Widget", 4.99m);
+        var seeded = await AlbaHost
+            .PostRestJson<NewProduct>(new("Widget", 4.99m), "/products")
+            .Receive<Product>();
 
-        // Act
-        var resp = await Client.GetAsync($"/products/{seeded.Id}");
+        await AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Get.Url($"/products/{seeded!.Id}");
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
-        var product = await resp.Content.ReadFromJsonAsync<Product>();
-        Assert.NotNull(product);
-        Assert.Equal(seeded.Id, product.Id);
-        Assert.Equal("Widget", product.Title);
-        Assert.Equal(4.99m, product.Price);
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.OK);
+            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
+            {
+                Assert.NotNull(product);
+                Assert.Equal(seeded.Id, product.Id);
+                Assert.Equal("Widget", product.Title);
+                Assert.Equal(4.99m, product.Price);
+            }));
+        });
     }
 
     [Fact]
-    public async Task GetById_NonExistentId_ReturnsNotFound()
-    {
-        // Arrange — no seeding; using a known-absent ID
+    public Task GetById_NonExistentId_ReturnsNotFound() =>
+        AlbaHost.Scenario(_ =>
+        {
+            // Act
+            _.Get.Url("/products/does-not-exist");
 
-        // Act
-        var resp = await Client.GetAsync("/products/does-not-exist");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
-    }
+            // Assert
+            _.StatusCodeShouldBe(HttpStatusCode.NotFound);
+        });
 }

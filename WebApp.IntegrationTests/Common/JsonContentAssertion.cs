@@ -37,6 +37,6 @@ public sealed class JsonContentAssertion<T>(Action<T?> assertAction) : IScenario
 
     private static readonly JsonSerializerOptions _defaultJsonSerializerOptions = new()
     {
-        PropertyNameCaseInsensitive = true,
+        PropertyNameCaseInsensitive = true
     };
 }
