@@ -12,8 +12,7 @@ public class DeleteProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var seeded = await AlbaHost
-            .RESTPostJson<NewProduct>(new("To Delete", 3.00m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("To Delete", 3.00m), "/products");
 
         await AlbaHost.Scenario(_ =>
         {
@@ -30,8 +29,7 @@ public class DeleteProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var seeded = await AlbaHost
-            .RESTPostJson<NewProduct>(new("Delete Twice", 3.00m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("Delete Twice", 3.00m), "/products");
 
         await AlbaHost.Scenario(_ =>
         {

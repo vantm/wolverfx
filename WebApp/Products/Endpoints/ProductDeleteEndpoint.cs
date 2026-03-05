@@ -21,7 +21,7 @@ public static class ProductDeleteEndpoint
     [WolverineDelete("/products/{id}")]
     public static async Task<IResult> DeleteProduct(
         string id,
-        [NotBody] Product? product,
+        [NotBody] Product product,
         IDocumentSession session,
         IMessageBus bus)
     {

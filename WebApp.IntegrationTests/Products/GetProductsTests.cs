@@ -12,26 +12,23 @@ public class GetProductsTests(DatabaseFixture databaseFixture) : ApiTestBase(dat
     {
         // Arrange
         var a = await AlbaHost
-            .RESTPostJson<NewProduct>(new("Alpha", 1.00m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("Alpha", 1.00m), "/products");
 
         var b = await AlbaHost
-            .RESTPostJson<NewProduct>(new("Beta", 2.00m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("Beta", 2.00m), "/products");
 
-        await AlbaHost.Scenario(_ =>
+        // Act
+        var res = await AlbaHost.Scenario(_ =>
         {
-            // Act
             _.Get.Url("/products");
-
-            // Assert
             _.StatusCodeShouldBe(HttpStatusCode.OK);
-            _.AssertThat(JsonContentAssertion.Create<Product[]>(products =>
-            {
-                Assert.NotNull(products);
-                Assert.Contains(products, p => p.Id == a!.Id && p.Title == "Alpha");
-                Assert.Contains(products, p => p.Id == b!.Id && p.Title == "Beta");
-            }));
         });
+
+        var products = await res.ReadAsJsonAsync<IReadOnlyList<ProductDto>>();
+
+        // Assert
+        Assert.NotNull(products);
+        Assert.Contains(products, p => p.Id == a!.Id && p.Title == "Alpha");
+        Assert.Contains(products, p => p.Id == b!.Id && p.Title == "Beta");
     }
 }

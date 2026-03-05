@@ -12,18 +12,20 @@ public class GetProductsOnEmptyDatabaseTests(DatabaseFixture databaseFixture)
     : ApiTestBase(databaseFixture), IClassFixture<DatabaseFixture>
 {
     [Fact]
-    public Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray() =>
-         AlbaHost.Scenario(_ =>
+    public async Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray()
+    {
+        var res = await AlbaHost.Scenario(_ =>
         {
             // Act
             _.Get.Url("/products");
 
             // Assert
             _.StatusCodeShouldBe(HttpStatusCode.OK);
-            _.AssertThat(JsonContentAssertion.Create<Product[]>(products =>
-            {
-                Assert.NotNull(products);
-                Assert.Empty(products);
-            }));
         });
+
+        var products = await res.ReadAsJsonAsync<IReadOnlyList<ProductDto>>();
+
+        Assert.NotNull(products);
+        Assert.Empty(products);
+    }
 }

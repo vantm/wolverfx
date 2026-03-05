@@ -9,12 +9,13 @@ namespace WebApp.IntegrationTests.Products;
 public class CreateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(databaseFixture)
 {
     [Fact]
-    public Task Create_ValidProduct_ReturnsCreatedWithLocationHeader() =>
-        AlbaHost.Scenario(_ =>
-        {
-            // Arrange
-            var body = new NewProduct("Gadget", 19.99m);
+    public async Task Create_ValidProduct_ReturnsCreatedWithLocationHeader()
+    {
+        // Arrange
+        var body = new NewProduct("Gadget", 19.99m);
 
+        var res = await AlbaHost.Scenario(_ =>
+        {
             // Act
             _.Post.Json(body).ToUrl("/products");
 
@@ -23,9 +24,18 @@ public class CreateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
             _.Header(nameof(HttpResponseHeader.Location)).SingleValueShouldMatch("^/products/");
         });
 
+        var product = await res.ReadAsJsonAsync<ProductDto>();
+
+        Assert.NotNull(product);
+        Assert.NotEmpty(product.Id);
+        Assert.Equal(body.Title, product.Title);
+        Assert.Equal(body.Price, product.Price);
+    }
+
     [Fact]
-    public Task Create_ValidProduct_ResponseBodyReflectsSentData() =>
-        AlbaHost.Scenario(_ =>
+    public async Task Create_ValidProduct_ResponseBodyReflectsSentData()
+    {
+        var res = await AlbaHost.Scenario(_ =>
         {
             // Arrange
             var body = new NewProduct("Gadget", 19.99m);
@@ -35,37 +45,37 @@ public class CreateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
 
             // Assert
             _.StatusCodeShouldBe(HttpStatusCode.Created);
-            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
-            {
-                Assert.NotNull(product);
-                Assert.False(string.IsNullOrWhiteSpace(product.Id));
-                Assert.Equal("Gadget", product.Title);
-                Assert.Equal(19.99m, product.Price);
-            }));
         });
 
+        var product = await res.ReadAsJsonAsync<ProductDto>();
+
+        Assert.NotNull(product);
+        Assert.False(string.IsNullOrWhiteSpace(product.Id));
+        Assert.Equal("Gadget", product.Title);
+        Assert.Equal(19.99m, product.Price);
+
+    }
     [Fact]
     public async Task Create_ValidProduct_IsRetrievableViaGet()
     {
         // Arrange
         var created = await AlbaHost
-            .RESTPostJson<NewProduct>(new("Retrievable", 5.00m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("Retrievable", 5.00m), "/products");
 
-        await AlbaHost.Scenario(_ =>
+        var res = await AlbaHost.Scenario(_ =>
         {
             // Act
             _.Get.Url($"/products/{created!.Id}");
 
             // Assert
             _.StatusCodeShouldBeOk();
-            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
-            {
-                Assert.NotNull(product);
-                Assert.Equal(created.Id, product.Id);
-                Assert.Equal("Retrievable", product.Title);
-            }));
         });
+
+        var product = await res.ReadAsJsonAsync<ProductDto>();
+
+        Assert.NotNull(product);
+        Assert.Equal(created!.Id, product.Id);
+        Assert.Equal("Retrievable", product.Title);
     }
 
     [Fact]

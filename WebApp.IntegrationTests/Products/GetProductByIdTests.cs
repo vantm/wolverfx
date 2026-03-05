@@ -12,24 +12,22 @@ public class GetProductByIdTests(DatabaseFixture databaseFixture) : ApiTestBase(
     {
         // Arrange
         var seeded = await AlbaHost
-            .RESTPostJson<NewProduct>(new("Widget", 4.99m), "/products")
-            .Receive<Product>();
+            .PostCreateAsync<ProductDto, NewProduct>(new("Widget", 4.99m), "/products");
 
-        await AlbaHost.Scenario(_ =>
+        // Act
+        var res = await AlbaHost.Scenario(_ =>
         {
-            // Act
             _.Get.Url($"/products/{seeded!.Id}");
-
-            // Assert
             _.StatusCodeShouldBe(HttpStatusCode.OK);
-            _.AssertThat(JsonContentAssertion.Create<Product>(product =>
-            {
-                Assert.NotNull(product);
-                Assert.Equal(seeded.Id, product.Id);
-                Assert.Equal("Widget", product.Title);
-                Assert.Equal(4.99m, product.Price);
-            }));
         });
+
+        var product = await res.ReadAsJsonAsync<ProductDto>();
+
+        // Assert
+        Assert.NotNull(product);
+        Assert.Equal(seeded!.Id, product.Id);
+        Assert.Equal("Widget", product.Title);
+        Assert.Equal(4.99m, product.Price);
     }
 
     [Fact]
