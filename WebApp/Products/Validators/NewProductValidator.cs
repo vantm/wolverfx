@@ -15,5 +15,5 @@ public class NewProductValidator : AbstractValidator<NewProduct>
         RuleFor(x => x.Price)
             .GreaterThan(0)
             .LessThanOrEqualTo(100_000);
-    } 
+    }
 }
