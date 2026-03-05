@@ -29,11 +29,6 @@ builder.Services.AddMarten(opts =>
 
 builder.Services.AddWolverineHttp();
 
-if (builder.Environment.IsEnvironment("Testing"))
-{
-    builder.Services.UseWolverineSoloMode();
-}
-
 var app = builder.Build();
 
 app.MapWolverineEndpoints(opts =>

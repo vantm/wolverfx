@@ -12,11 +12,11 @@ public class GetProductsTests(DatabaseFixture databaseFixture) : ApiTestBase(dat
     {
         // Arrange
         var a = await AlbaHost
-            .PostRestJson<NewProduct>(new("Alpha", 1.00m), "/products")
+            .RESTPostJson<NewProduct>(new("Alpha", 1.00m), "/products")
             .Receive<Product>();
 
         var b = await AlbaHost
-            .PostRestJson<NewProduct>(new("Beta", 2.00m), "/products")
+            .RESTPostJson<NewProduct>(new("Beta", 2.00m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>

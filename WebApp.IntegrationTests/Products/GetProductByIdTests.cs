@@ -12,7 +12,7 @@ public class GetProductByIdTests(DatabaseFixture databaseFixture) : ApiTestBase(
     {
         // Arrange
         var seeded = await AlbaHost
-            .PostRestJson<NewProduct>(new("Widget", 4.99m), "/products")
+            .RESTPostJson<NewProduct>(new("Widget", 4.99m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>

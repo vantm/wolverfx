@@ -49,7 +49,7 @@ public class CreateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var created = await AlbaHost
-            .PostRestJson<NewProduct>(new("Retrievable", 5.00m), "/products")
+            .RESTPostJson<NewProduct>(new("Retrievable", 5.00m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>

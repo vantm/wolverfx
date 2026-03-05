@@ -13,7 +13,7 @@ public class GetProductsOnEmptyDatabaseTests(DatabaseFixture databaseFixture)
 {
     [Fact]
     public Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray() =>
-        AlbaHost.Scenario(_ =>
+         AlbaHost.Scenario(_ =>
         {
             // Act
             _.Get.Url("/products");

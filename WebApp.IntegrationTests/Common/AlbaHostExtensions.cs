@@ -6,7 +6,7 @@ namespace WebApp.IntegrationTests.Common;
 
 public static class AlbaHostExtensions
 {
-    public static Alba.AlbaHostExtensions.ResponseExpression PostRestJson<T>(
+    public static Alba.AlbaHostExtensions.ResponseExpression RESTPostJson<T>(
         this IAlbaHost system, T request, [StringSyntax(StringSyntaxAttribute.Uri)] string url,
         JsonStyle? jsonStyle = null) where T : class
     {

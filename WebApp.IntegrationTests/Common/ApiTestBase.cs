@@ -15,7 +15,7 @@ public abstract class ApiTestBase(DatabaseFixture databaseFixture) : IAsyncLifet
         };
 
         AlbaHost = await Alba.AlbaHost.For<Program>(
-            builder => { builder.UseEnvironment("Testing"); },
+            builder => builder.UseEnvironment("Testing"),
             ConfigurationOverride.Create(configValues));
     }
 

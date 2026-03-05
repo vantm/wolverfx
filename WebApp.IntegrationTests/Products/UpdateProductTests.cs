@@ -12,7 +12,7 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var seeded = await AlbaHost
-            .PostRestJson<NewProduct>(new("Old Title", 1.00m), "/products")
+            .RESTPostJson<NewProduct>(new("Old Title", 1.00m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>
@@ -41,7 +41,7 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var seeded = await AlbaHost
-            .PostRestJson<NewProduct>(new("Test Product", 9.99m), "/products")
+            .RESTPostJson<NewProduct>(new("Test Product", 9.99m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>
@@ -59,7 +59,7 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
     {
         // Arrange
         var seeded = await AlbaHost
-            .PostRestJson<NewProduct>(new("Test Product", 9.99m), "/products")
+            .RESTPostJson<NewProduct>(new("Test Product", 9.99m), "/products")
             .Receive<Product>();
 
         await AlbaHost.Scenario(_ =>
