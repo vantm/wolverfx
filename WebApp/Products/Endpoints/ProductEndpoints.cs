@@ -8,18 +8,21 @@ namespace WebApp.Products.Endpoints;
 public static class ProductEndpoints
 {
     [WolverineGet("/products")]
-    public static Task<IReadOnlyList<ProductDto>> GetProducts(IQuerySession session)
+    public static async Task<IReadOnlyList<ProductDto>> GetProducts(IQuerySession session)
     {
-        return session.Query<Product>()
-            .Select(p => p.ToDto())
+        var products = await session.Query<Product>()
             .ToListAsync();
+
+        return products.Select(p => p.ToDto()).ToList().AsReadOnly();
     }
 
     [WolverineGet("/products/{id}", Name = nameof(GetProductById))]
-    public static async Task<ProductDto?> GetProductById(string id, IQuerySession session, CancellationToken cancellationToken)
+    public static async Task<IResult> GetProductById(string id, IQuerySession session, CancellationToken cancellationToken)
     {
         var product = await session.LoadAsync<Product>(id, cancellationToken);
-        return product?.ToDto();
+        return product is not null
+            ? Results.Ok(product.ToDto())
+            : Results.NotFound();
     }
 
     [WolverinePost("/products")]

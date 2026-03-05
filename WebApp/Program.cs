@@ -19,13 +19,13 @@ builder.Host.UseWolverine(opts =>
 });
 
 builder.Services.AddMarten(opts =>
-    {
-        var connectionString = builder.Configuration.GetConnectionString("Default");
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-        opts.Connection(connectionString);
-        opts.DatabaseSchemaName = "demo";
-    })
-    .IntegrateWithWolverine();
+{
+    var connectionString = builder.Configuration.GetConnectionString("Default");
+    ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+    opts.Connection(connectionString);
+    opts.DatabaseSchemaName = "demo";
+})
+.IntegrateWithWolverine();
 
 builder.Services.AddWolverineHttp();
 

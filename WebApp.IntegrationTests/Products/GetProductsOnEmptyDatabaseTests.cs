@@ -23,7 +23,7 @@ public class GetProductsOnEmptyDatabaseTests(DatabaseFixture databaseFixture)
             _.StatusCodeShouldBe(HttpStatusCode.OK);
         });
 
-        var products = await res.ReadAsJsonAsync<IReadOnlyList<ProductDto>>();
+        var products = await res.ReadAsJsonAsync<ProductDto[]>();
 
         Assert.NotNull(products);
         Assert.Empty(products);

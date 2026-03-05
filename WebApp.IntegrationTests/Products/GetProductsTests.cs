@@ -24,7 +24,7 @@ public class GetProductsTests(DatabaseFixture databaseFixture) : ApiTestBase(dat
             _.StatusCodeShouldBe(HttpStatusCode.OK);
         });
 
-        var products = await res.ReadAsJsonAsync<IReadOnlyList<ProductDto>>();
+        var products = await res.ReadAsJsonAsync<ProductDto[]>();
 
         // Assert
         Assert.NotNull(products);
