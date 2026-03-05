@@ -6,9 +6,9 @@ public class DatabaseFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine")
         .Build();
-    
+
     public string ConnectionString => _container.GetConnectionString();
-    
+
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
@@ -23,3 +23,4 @@ public class DatabaseFixture : IAsyncLifetime
 
 [CollectionDefinition("Database")]
 public class DatabaseCollection : ICollectionFixture<DatabaseFixture>;
+
