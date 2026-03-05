@@ -7,7 +7,7 @@ namespace WebApp.Products.Endpoints;
 public static class ProductUpdateEndpoint
 {
     public static async Task<(Product? product, IResult result)> LoadAsync(
-        string id, UpdateProduct command, IDocumentSession session)
+        string id, IDocumentSession session)
     {
         var product = await session.LoadAsync<Product>(id);
         return product is not null
@@ -16,7 +16,7 @@ public static class ProductUpdateEndpoint
     }
 
     [WolverinePut("/products/{id}")]
-    public static void Handle(string id, UpdateProduct command, Product product, IDocumentSession session)
+    public static void Handle(string _, UpdateProduct command, Product product, IDocumentSession session)
     {
         product.Title = command.Title;
         product.Price = command.Price;
