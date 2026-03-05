@@ -24,9 +24,9 @@ public class GetProductsTests(DatabaseFixture databaseFixture) : ApiTestBase(dat
             _.StatusCodeShouldBe(HttpStatusCode.OK);
         });
 
+        // Assert
         var products = await res.ReadAsJsonAsync<ProductDto[]>();
 
-        // Assert
         Assert.NotNull(products);
         Assert.Contains(products, p => p.Id == a!.Id && p.Title == "Alpha");
         Assert.Contains(products, p => p.Id == b!.Id && p.Title == "Beta");

@@ -31,13 +31,13 @@ public class GetProductByIdTests(DatabaseFixture databaseFixture) : ApiTestBase(
     }
 
     [Fact]
-    public Task GetById_NonExistentId_ReturnsNotFound() =>
-        AlbaHost.Scenario(_ =>
+    public Task GetById_NonExistentId_ReturnsNotFound()
+    {
+        // Act & Assert
+        return AlbaHost.Scenario(_ =>
         {
-            // Act
             _.Get.Url("/products/does-not-exist");
-
-            // Assert
             _.StatusCodeShouldBe(HttpStatusCode.NotFound);
         });
+    }
 }

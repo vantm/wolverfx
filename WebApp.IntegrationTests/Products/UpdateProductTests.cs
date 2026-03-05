@@ -14,26 +14,27 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
         var seeded = await AlbaHost
             .PostCreateAsync<ProductDto, NewProduct>(new("Old Title", 1.00m), "/products");
 
+        // Act & Assert
         await AlbaHost.Scenario(_ =>
         {
-            // Act
             _.Put.Json(new UpdateProduct("New Title", 99.99m)).ToUrl($"/products/{seeded!.Id}");
-
-            // Assert
             _.StatusCodeShouldBe(HttpStatusCode.NoContent);
         });
     }
 
     [Fact]
-    public Task Update_NonExistentId_ReturnsNotFound() =>
-        AlbaHost.Scenario(_ =>
-        {
-            // Act
-            _.Put.Json(new UpdateProduct("Title", 10.00m)).ToUrl("/products/does-not-exist");
+    public Task Update_NonExistentId_ReturnsNotFound()
+    {
+        // Arrange
+        var body = new UpdateProduct("Title", 10.00m);
 
-            // Assert
+        // Act && Assert
+        return AlbaHost.Scenario(_ =>
+        {
+            _.Put.Json(body).ToUrl("/products/does-not-exist");
             _.StatusCodeShouldBe(HttpStatusCode.NotFound);
         });
+    }
 
     [Fact]
     public async Task Update_EmptyTitle_ReturnsBadRequest()
@@ -42,12 +43,12 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
         var seeded = await AlbaHost
             .PostCreateAsync<ProductDto, NewProduct>(new("Test Product", 9.99m), "/products");
 
+        var body = new UpdateProduct("", 10.00m);
+
+        // Act & Assert
         await AlbaHost.Scenario(_ =>
         {
-            // Act
-            _.Put.Json(new UpdateProduct("", 10.00m)).ToUrl($"/products/{seeded!.Id}");
-
-            // Assert
+            _.Put.Json(body).ToUrl($"/products/{seeded!.Id}");
             _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
         });
     }
@@ -59,12 +60,12 @@ public class UpdateProductTests(DatabaseFixture databaseFixture) : ApiTestBase(d
         var seeded = await AlbaHost
             .PostCreateAsync<ProductDto, NewProduct>(new("Test Product", 9.99m), "/products");
 
+        var body = new UpdateProduct("Valid Title", 0m);
+
+        // Act & Assert
         await AlbaHost.Scenario(_ =>
         {
-            // Act
-            _.Put.Json(new UpdateProduct("Valid Title", 0m)).ToUrl($"/products/{seeded!.Id}");
-
-            // Assert
+            _.Put.Json(body).ToUrl($"/products/{seeded!.Id}");
             _.StatusCodeShouldBe(HttpStatusCode.BadRequest);
         });
     }

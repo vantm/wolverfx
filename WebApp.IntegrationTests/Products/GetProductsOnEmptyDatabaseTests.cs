@@ -14,15 +14,14 @@ public class GetProductsOnEmptyDatabaseTests(DatabaseFixture databaseFixture)
     [Fact]
     public async Task GetAll_EmptyDatabase_ReturnsOkWithEmptyArray()
     {
+        // Act
         var res = await AlbaHost.Scenario(_ =>
         {
-            // Act
             _.Get.Url("/products");
-
-            // Assert
             _.StatusCodeShouldBe(HttpStatusCode.OK);
         });
 
+        // Assert
         var products = await res.ReadAsJsonAsync<ProductDto[]>();
 
         Assert.NotNull(products);
